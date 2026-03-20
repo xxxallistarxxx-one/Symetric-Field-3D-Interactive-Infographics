@@ -1,0 +1,349 @@
+<style>
+  #fc{width:100%;height:640px;cursor:crosshair;border-radius:var(--border-radius-lg);display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+  .b{background:transparent;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);padding:5px 14px;border-radius:var(--border-radius-md);cursor:pointer;font-size:12px;transition:all .2s}
+  .b:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+  .b.on{font-weight:500;color:var(--color-text-primary);border-color:var(--color-text-primary)}
+  .sl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--color-text-secondary)}
+  .sl input{width:90px}
+  .leg{display:flex;gap:20px;justify-content:center;font-size:11px;color:var(--color-text-tertiary);margin-top:6px}
+  .leg span{display:flex;align-items:center;gap:5px}
+  .leg i{width:12px;height:4px;display:inline-block;border-radius:2px}
+  .props{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:620px;margin:12px auto 0;font-size:12px}
+  @media(max-width:560px){.props{grid-template-columns:1fr}}
+  .pcard{padding:12px 14px;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+  .pcard h4{font-size:13px;font-weight:500;margin-bottom:4px}
+  .pcard ul{padding-left:16px;color:var(--color-text-secondary);line-height:1.6}
+  .pcard.sc{border-top:2px solid #d44035}.pcard.sc h4{color:#d44035}
+  .pcard.tc{border-top:2px solid #3575c4}.pcard.tc h4{color:#3575c4}
+</style>
+<div style="padding:0.75rem 0">
+  <div class="row">
+    <button class="b on" id="bBoth" onclick="M='both';ub()">Both fields</button>
+    <button class="b" id="bS" onclick="M='s';ub()">S Field (expansion)</button>
+    <button class="b" id="bT" onclick="M='t';ub()">T Field (closure)</button>
+  </div>
+  <div class="row">
+    <div class="sl"><span>Pulse speed</span><input type="range" min="1" max="12" value="5" step="1" id="rSpd"></div>
+    <div class="sl"><span>Vector density</span><input type="range" min="8" max="48" value="24" step="4" id="rVec"></div>
+    <div class="sl"><span>Ring count</span><input type="range" min="3" max="14" value="8" step="1" id="rRng"></div>
+  </div>
+  <canvas id="fc"></canvas>
+  <div class="leg">
+    <span><i style="background:#d44035"></i> S Field — expansion, radiation (outward)</span>
+    <span><i style="background:#3575c4"></i> T Field — closure, contraction (inward)</span>
+    <span><i style="background:#c9a84c"></i> Point of change = 0</span>
+  </div>
+  <div class="props">
+    <div class="pcard sc">
+      <h4>S Field — Space (red, outward)</h4>
+      <ul>
+        <li>Kinetic expression — forms the sphere</li>
+        <li>Expands in all directions (RADIATION)</li>
+        <li>Accelerates outward to circumference</li>
+        <li>Hot, fast, high kinetic energy</li>
+        <li>Alkali predominance, insulating</li>
+        <li>Defines T Field, wraps around it</li>
+        <li>At max speed → transforms into T Field</li>
+      </ul>
+    </div>
+    <div class="pcard tc">
+      <h4>T Field — Time (blue, inward)</h4>
+      <ul>
+        <li>Potential expression — forms the point</li>
+        <li>Contracts inward to center (CLOSURE)</li>
+        <li>Decelerates inward to center</li>
+        <li>Cold, slow, high potential energy</li>
+        <li>Acid predominance, conducting</li>
+        <li>Bonding force in structures</li>
+        <li>At max potential → transforms into S Field</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('fc');
+const c=cv.getContext('2d');
+const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+const BG=dk?'#08080d':'#f8f7f4';
+const SR='#d44035',SRl=dk?'rgba(212,64,53,':'rgba(180,45,35,';
+const TB='#3575c4',TBl=dk?'rgba(53,117,196,':'rgba(35,90,165,';
+const GC='#c9a84c',GCl=dk?'rgba(201,168,76,':'rgba(170,140,55,';
+const DIM=dk?'rgba(180,175,165,':'rgba(80,75,65,';
+
+let W,H,CX,CY,R;
+function resize(){
+  const rect=cv.getBoundingClientRect();
+  const d=Math.min(devicePixelRatio,2);
+  W=rect.width;H=rect.height;
+  cv.width=W*d;cv.height=H*d;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  c.scale(d,d);
+  CX=W/2;CY=H/2;R=Math.min(W,H)*.4;
+}
+resize();
+
+let M='both';
+function ub(){document.querySelectorAll('.b').forEach(b=>b.classList.remove('on'));document.getElementById(M==='both'?'bBoth':M==='s'?'bS':'bT').classList.add('on')}
+
+let mouseX=CX,mouseY=CY,mouseIn=false;
+cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouseX=e.clientX-r.left;mouseY=e.clientY-r.top;mouseIn=true});
+cv.addEventListener('mouseleave',()=>mouseIn=false);
+
+let t=0;
+
+// S Field particles (outward radial bursts)
+class SParticle{
+  constructor(){this.reset()}
+  reset(){this.ang=Math.random()*Math.PI*2;this.r=0;this.spd=.4+Math.random()*.8;this.sz=1+Math.random()*2;this.life=1}
+  update(dt){this.r+=this.spd*dt*60;this.life=1-this.r/R;if(this.r>R)this.reset()}
+}
+
+// T Field particles (inward vectors)
+class TParticle{
+  constructor(){this.reset()}
+  reset(){this.ang=Math.random()*Math.PI*2;this.r=R*.7+Math.random()*R*.35;this.spd=.3+Math.random()*.6;this.sz=1+Math.random()*1.5;this.startR=this.r}
+  update(dt){this.r-=this.spd*dt*60;if(this.r<4)this.reset()}
+}
+
+let sParts=[],tParts=[];
+for(let i=0;i<200;i++)sParts.push(new SParticle());
+for(let i=0;i<160;i++)tParts.push(new TParticle());
+
+function drawOuterSphere(){
+  c.strokeStyle=GCl+'.18)';c.lineWidth=2;
+  c.beginPath();c.arc(CX,CY,R,0,Math.PI*2);c.stroke();
+  c.strokeStyle=GCl+'.06)';c.lineWidth=.5;
+  c.beginPath();c.arc(CX,CY,R+6,0,Math.PI*2);c.stroke();
+}
+
+function drawSFieldRings(spd,nRings){
+  let showS=M==='both'||M==='s';
+  if(!showS)return;
+  let phase=t*spd*.6;
+  for(let i=0;i<nRings;i++){
+    let base=(i/nRings+phase)%1;
+    let rr=base*R;
+    let alpha=.04+Math.sin(base*Math.PI)*.22;
+    let lw=.5+Math.sin(base*Math.PI)*1.8;
+    c.strokeStyle=SRl+alpha+')';
+    c.lineWidth=lw;
+    c.beginPath();c.arc(CX,CY,rr,0,Math.PI*2);c.stroke();
+    // glow ring
+    c.strokeStyle=SRl+(alpha*.25)+')';
+    c.lineWidth=lw+4;
+    c.beginPath();c.arc(CX,CY,rr,0,Math.PI*2);c.stroke();
+  }
+  // center source glow
+  let cp=.15+Math.sin(t*spd*1.5)*.1;
+  c.fillStyle=SRl+cp+')';
+  c.beginPath();c.arc(CX,CY,18,0,Math.PI*2);c.fill();
+  c.fillStyle=SRl+(cp*2)+')';
+  c.beginPath();c.arc(CX,CY,6,0,Math.PI*2);c.fill();
+}
+
+function drawSParticles(spd){
+  let showS=M==='both'||M==='s';
+  if(!showS)return;
+  sParts.forEach(p=>{
+    p.update(spd*.012);
+    if(p.life<=0)return;
+    let x=CX+Math.cos(p.ang)*p.r,y=CY+Math.sin(p.ang)*p.r;
+    let alpha=Math.sin(p.life*Math.PI)*.6;
+    c.fillStyle=SRl+alpha+')';
+    c.beginPath();c.arc(x,y,p.sz,0,Math.PI*2);c.fill();
+    // trail
+    let tr=p.r-p.spd*8;
+    if(tr>0){
+      c.strokeStyle=SRl+(alpha*.3)+')';
+      c.lineWidth=p.sz*.6;
+      c.beginPath();
+      c.moveTo(CX+Math.cos(p.ang)*tr,CY+Math.sin(p.ang)*tr);
+      c.lineTo(x,y);
+      c.stroke();
+    }
+  });
+}
+
+function drawTFieldVectors(spd,nVec){
+  let showT=M==='both'||M==='t';
+  if(!showT)return;
+  let phase=t*spd*.4;
+  for(let i=0;i<nVec;i++){
+    let ang=i*Math.PI*2/nVec;
+    // animated dash along the vector
+    let fromR=R*.95,toR=8;
+    // draw the main vector line
+    c.strokeStyle=TBl+'.12)';
+    c.lineWidth=1;
+    c.beginPath();
+    c.moveTo(CX+Math.cos(ang)*fromR,CY+Math.sin(ang)*fromR);
+    c.lineTo(CX+Math.cos(ang)*toR,CY+Math.sin(ang)*toR);
+    c.stroke();
+    // animated arrowheads flowing inward
+    let nArrows=4;
+    for(let j=0;j<nArrows;j++){
+      let pos=((j/nArrows+phase)%1);
+      let rr=fromR-(fromR-toR)*pos;
+      let ax=CX+Math.cos(ang)*rr,ay=CY+Math.sin(ang)*rr;
+      let alpha=.15+Math.sin(pos*Math.PI)*.55;
+      let sz=3+Math.sin(pos*Math.PI)*3;
+      // arrowhead pointing inward
+      let tipX=CX+Math.cos(ang)*(rr-sz*2),tipY=CY+Math.sin(ang)*(rr-sz*2);
+      let perpX=-Math.sin(ang)*sz*.6,perpY=Math.cos(ang)*sz*.6;
+      c.fillStyle=TBl+alpha+')';
+      c.beginPath();
+      c.moveTo(tipX,tipY);
+      c.lineTo(ax+perpX,ay+perpY);
+      c.lineTo(ax-perpX,ay-perpY);
+      c.closePath();
+      c.fill();
+    }
+  }
+}
+
+function drawTParticles(spd){
+  let showT=M==='both'||M==='t';
+  if(!showT)return;
+  tParts.forEach(p=>{
+    p.update(spd*.01);
+    let x=CX+Math.cos(p.ang)*p.r,y=CY+Math.sin(p.ang)*p.r;
+    let normR=p.r/R;
+    let alpha=.2+(1-normR)*.5;
+    c.fillStyle=TBl+alpha+')';
+    c.beginPath();c.arc(x,y,p.sz+(1-normR)*1.5,0,Math.PI*2);c.fill();
+    // trail outward (since moving inward, trail is behind = outward)
+    let tr=p.r+p.spd*6;
+    if(tr<R){
+      c.strokeStyle=TBl+(alpha*.25)+')';
+      c.lineWidth=p.sz*.5;
+      c.beginPath();
+      c.moveTo(x,y);
+      c.lineTo(CX+Math.cos(p.ang)*tr,CY+Math.sin(p.ang)*tr);
+      c.stroke();
+    }
+  });
+}
+
+function drawZeroPoints(spd){
+  let p1=.3+Math.sin(t*spd*1.2)*.35;
+  let p2=.3+Math.sin(t*spd*1.2+Math.PI)*.35;
+  // Center zero point
+  c.fillStyle=GCl+p1+')';
+  c.beginPath();c.arc(CX,CY,8,0,Math.PI*2);c.fill();
+  c.fillStyle=GCl+(p1*.25)+')';
+  c.beginPath();c.arc(CX,CY,20,0,Math.PI*2);c.fill();
+  // Circumference zero points
+  let nz=16;
+  for(let i=0;i<nz;i++){
+    let a=i*Math.PI*2/nz;
+    let x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R;
+    c.fillStyle=GCl+(p2*.45)+')';
+    c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fill();
+    c.fillStyle=GCl+(p2*.12)+')';
+    c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.fill();
+  }
+}
+
+function drawLabels(){
+  c.font='500 11px "Anthropic Sans",system-ui,sans-serif';
+  c.textAlign='center';
+  // Center label
+  c.fillStyle=GCl+'.6)';
+  c.fillText('Potential point of change (+0)',CX,CY+32);
+  c.font='500 10px "Anthropic Sans",system-ui,sans-serif';
+  c.fillStyle=TBl+'.5)';
+  c.fillText('T \u2192 S  (closure becomes expansion)',CX,CY+46);
+  // Top circumference label
+  c.fillStyle=GCl+'.6)';
+  c.font='500 11px "Anthropic Sans",system-ui,sans-serif';
+  c.fillText('Kinetic point of change (\u22120)',CX,CY-R-20);
+  c.font='500 10px "Anthropic Sans",system-ui,sans-serif';
+  c.fillStyle=SRl+'.5)';
+  c.fillText('S \u2192 T  (expansion becomes closure)',CX,CY-R-8);
+
+  // S Field label
+  let showS=M==='both'||M==='s';
+  if(showS){
+    c.font='500 12px "Anthropic Sans",system-ui,sans-serif';
+    c.fillStyle=SRl+'.6)';
+    c.textAlign='left';
+    c.fillText('S Field',24,30);
+    c.font='400 11px "Anthropic Sans",system-ui,sans-serif';
+    c.fillText('Expanding spheres',24,46);
+    c.fillText('Radiating outward',24,60);
+    c.fillText('Accelerating \u2192',24,74);
+  }
+  // T Field label
+  let showT=M==='both'||M==='t';
+  if(showT){
+    c.font='500 12px "Anthropic Sans",system-ui,sans-serif';
+    c.fillStyle=TBl+'.6)';
+    c.textAlign='right';
+    c.fillText('T Field',W-24,30);
+    c.font='400 11px "Anthropic Sans",system-ui,sans-serif';
+    c.fillText('Contracting vectors',W-24,46);
+    c.fillText('Closing inward',W-24,60);
+    c.fillText('\u2190 Decelerating',W-24,74);
+  }
+  c.textAlign='center';
+}
+
+function drawMouseInteraction(){
+  if(!mouseIn)return;
+  let dx=mouseX-CX,dy=mouseY-CY;
+  let dist=Math.hypot(dx,dy);
+  if(dist>R+30)return;
+  let normD=Math.min(dist/R,1);
+  // show what's happening at this radius
+  c.strokeStyle=GCl+'.15)';
+  c.lineWidth=.5;
+  c.setLineDash([4,4]);
+  c.beginPath();c.arc(CX,CY,dist,0,Math.PI*2);c.stroke();
+  c.setLineDash([]);
+  c.font='500 10px "Anthropic Sans",system-ui,sans-serif';
+  c.textAlign='left';
+  let lx=mouseX+14,ly=mouseY-10;
+  if(lx+150>W)lx=mouseX-160;
+  c.fillStyle=DIM+'.7)';
+  c.fillText('Radius: '+(normD*100).toFixed(0)+'%',lx,ly);
+  if(M!=='t'){
+    c.fillStyle=SRl+'.7)';
+    c.fillText('S Field speed: '+(normD*100).toFixed(0)+'% of max',lx,ly+14);
+    c.fillText('S kinetic energy: '+(normD*100).toFixed(0)+'%',lx,ly+28);
+  }
+  if(M!=='s'){
+    c.fillStyle=TBl+'.7)';
+    let tly=M==='t'?ly+14:ly+42;
+    c.fillText('T Field speed: '+((1-normD)*100).toFixed(0)+'% of max',lx,tly);
+    c.fillText('T potential energy: '+((1-normD)*100).toFixed(0)+'%',lx,tly+14);
+  }
+  // crosshair
+  c.strokeStyle=GCl+'.2)';c.lineWidth=.5;
+  c.beginPath();c.moveTo(mouseX-8,mouseY);c.lineTo(mouseX+8,mouseY);c.stroke();
+  c.beginPath();c.moveTo(mouseX,mouseY-8);c.lineTo(mouseX,mouseY+8);c.stroke();
+}
+
+function frame(){
+  let spd=+document.getElementById('rSpd').value;
+  let nVec=+document.getElementById('rVec').value;
+  let nRng=+document.getElementById('rRng').value;
+  t+=.016*spd*.2;
+  c.save();
+  c.setTransform(Math.min(devicePixelRatio,2),0,0,Math.min(devicePixelRatio,2),0,0);
+  c.fillStyle=BG;c.fillRect(0,0,W,H);
+  drawOuterSphere();
+  drawSFieldRings(spd,nRng);
+  drawTFieldVectors(spd,nVec);
+  drawSParticles(spd);
+  drawTParticles(spd);
+  drawZeroPoints(spd);
+  drawLabels();
+  drawMouseInteraction();
+  c.restore();
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize',resize);
+requestAnimationFrame(frame);
+</script>

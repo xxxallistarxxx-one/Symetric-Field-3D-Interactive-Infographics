@@ -1,0 +1,407 @@
+<style>
+  #fc{width:100%;height:620px;display:block;border-radius:var(--border-radius-lg);cursor:crosshair}
+  .rw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:6px 0}
+  .bt{background:transparent;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);padding:5px 13px;border-radius:var(--border-radius-md);cursor:pointer;font-size:11px;transition:all .2s}
+  .bt:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+  .bt.on{font-weight:500;color:var(--color-text-primary);border-color:var(--color-text-primary)}
+  .sr{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+  .sr input{width:80px}
+  .lg{display:flex;gap:18px;justify-content:center;font-size:11px;color:var(--color-text-tertiary);margin-top:6px;flex-wrap:wrap}
+  .lg span{display:flex;align-items:center;gap:5px}
+  .lg i{display:inline-block;border-radius:2px}
+</style>
+<div style="padding:0.75rem 0">
+  <div class="rw">
+    <button class="bt on" id="vFull" onclick="V='full';ub()">Full sphere</button>
+    <button class="bt" id="vZoom" onclick="V='zoom';ub()">Zoom single line</button>
+    <button class="bt" id="vCross" onclick="V='cross';ub()">Cross-section</button>
+  </div>
+  <div class="rw">
+    <div class="sr"><span>Speed</span><input type="range" min="1" max="10" value="4" id="iSpd"></div>
+    <div class="sr"><span>Lines</span><input type="range" min="4" max="24" value="12" step="2" id="iLns"></div>
+    <div class="sr"><span>Spiral tightness</span><input type="range" min="3" max="20" value="10" id="iTight"></div>
+  </div>
+  <canvas id="fc"></canvas>
+  <div class="lg">
+    <span><i style="width:20px;height:3px;background:#3575c4"></i> T Field lines — contracting inward, decelerating</span>
+    <span><i style="width:20px;height:3px;background:#d44035"></i> S Field spirals — expanding outward, wrapping each line</span>
+    <span><i style="width:8px;height:8px;border-radius:50%;background:#c9a84c"></i> Point of change = 0</span>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('fc');
+const c=cv.getContext('2d');
+const dk=matchMedia('(prefers-color-scheme:dark)').matches;
+const BG=dk?'#08080d':'#f8f7f4';
+const TF='#3575c4',TFr=dk?'rgba(53,117,196,':'rgba(35,90,165,';
+const SF='#d44035',SFr=dk?'rgba(212,64,53,':'rgba(180,50,40,';
+const GC='#c9a84c',GCr=dk?'rgba(201,168,76,':'rgba(170,140,55,';
+const DM=dk?'rgba(180,175,165,':'rgba(80,75,65,';
+
+let W,H;
+function resize(){
+  const r=cv.getBoundingClientRect();
+  const d=Math.min(devicePixelRatio,2);
+  W=r.width;H=r.height;
+  cv.width=W*d;cv.height=H*d;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  c.setTransform(d,0,0,d,0,0);
+}
+resize();
+
+let V='full';
+function ub(){document.querySelectorAll('.bt').forEach(b=>b.classList.remove('on'));document.getElementById(V==='full'?'vFull':V==='zoom'?'vZoom':'vCross').classList.add('on')}
+
+let t=0;
+
+// ════════════════════════════════════════════
+// VIEW 1: FULL SPHERE — radial T lines with S spirals
+// ════════════════════════════════════════════
+function drawFull(){
+  let spd=+document.getElementById('iSpd').value;
+  let nLines=+document.getElementById('iLns').value;
+  let tight=+document.getElementById('iTight').value;
+  let CX=W/2,CY=H/2,R=Math.min(W,H)*.42;
+
+  // outer sphere
+  c.strokeStyle=GCr+'.15)';c.lineWidth=1.5;
+  c.beginPath();c.arc(CX,CY,R,0,Math.PI*2);c.stroke();
+
+  // center glow
+  let cp=.2+Math.sin(t*spd*.8)*.15;
+  c.fillStyle=GCr+cp+')';c.beginPath();c.arc(CX,CY,10,0,Math.PI*2);c.fill();
+  c.fillStyle=GCr+(cp*.3)+')';c.beginPath();c.arc(CX,CY,22,0,Math.PI*2);c.fill();
+
+  for(let i=0;i<nLines;i++){
+    let ang=i*Math.PI*2/nLines;
+    let cosA=Math.cos(ang),sinA=Math.sin(ang);
+
+    // T FIELD LINE — straight from circumference to center
+    // draw as animated dashes flowing inward
+    let fromR=R*.95,toR=12;
+    c.strokeStyle=TFr+'.25)';c.lineWidth=1.2;
+    c.beginPath();
+    c.moveTo(CX+cosA*fromR,CY+sinA*fromR);
+    c.lineTo(CX+cosA*toR,CY+sinA*toR);
+    c.stroke();
+
+    // animated T Field flow markers (decelerating inward)
+    let nMark=6;
+    for(let j=0;j<nMark;j++){
+      let phase=((j/nMark+t*spd*.15)%1);
+      // deceleration: use easing — fast at periphery, slow at center
+      let eased=1-Math.pow(1-phase,1.8);
+      let rr=fromR-(fromR-toR)*eased;
+      let x=CX+cosA*rr,y=CY+sinA*rr;
+      let alpha=.2+Math.sin(phase*Math.PI)*.5;
+      let sz=2+phase*2;
+      c.fillStyle=TFr+alpha+')';
+      c.beginPath();c.arc(x,y,sz,0,Math.PI*2);c.fill();
+      // small arrow pointing inward
+      let tipR=rr-sz*3;
+      let tipX=CX+cosA*tipR,tipY=CY+sinA*tipR;
+      let pX=-sinA*sz*.5,pY=cosA*sz*.5;
+      c.fillStyle=TFr+(alpha*.7)+')';
+      c.beginPath();c.moveTo(tipX,tipY);c.lineTo(x+pX,y+pY);c.lineTo(x-pX,y-pY);c.closePath();c.fill();
+    }
+
+    // S FIELD SPIRAL SHEATH — coiling around the T line
+    // perpendicular to the T line direction, spiraling outward (accelerating)
+    let perpX=-sinA,perpY=cosA;
+    let nCoils=tight;
+    let steps=nCoils*16;
+    let sheathR=R*.035+R*.015*Math.sin(t*spd*.3+i); // breathing sheath radius
+
+    for(let side=0;side<2;side++){
+      // two interleaved spirals for richer look
+      let offset=side*Math.PI;
+      c.beginPath();
+      let first=true;
+      for(let s=0;s<=steps;s++){
+        let frac=s/steps;
+        // position along the T line (from center outward for S field)
+        let rr=toR+(fromR-toR)*frac;
+        // spiral angle accelerates outward
+        let spiralAng=frac*nCoils*Math.PI*2+t*spd*1.2+offset;
+        // sheath width grows slightly outward (S field expanding)
+        let sw=sheathR*(0.4+frac*0.7);
+        let baseX=CX+cosA*rr;
+        let baseY=CY+sinA*rr;
+        let offX=perpX*Math.sin(spiralAng)*sw;
+        let offY=perpY*Math.sin(spiralAng)*sw;
+        let px=baseX+offX,py=baseY+offY;
+        if(first){c.moveTo(px,py);first=false}else c.lineTo(px,py);
+      }
+      let alpha=.12+side*.06;
+      c.strokeStyle=SFr+alpha+')';
+      c.lineWidth=side===0?1.2:.7;
+      c.stroke();
+    }
+
+    // S Field particles spiraling outward along the sheath
+    let nPart=3;
+    for(let p=0;p<nPart;p++){
+      let phase=((p/nPart+t*spd*.2)%1);
+      // accelerating outward
+      let eased=Math.pow(phase,0.7);
+      let rr=toR+(fromR-toR)*eased;
+      let spiralAng=eased*nCoils*Math.PI*2+t*spd*1.2;
+      let sw=sheathR*(0.4+eased*0.7);
+      let baseX=CX+cosA*rr,baseY=CY+sinA*rr;
+      let offX=perpX*Math.sin(spiralAng)*sw;
+      let offY=perpY*Math.sin(spiralAng)*sw;
+      let px=baseX+offX,py=baseY+offY;
+      let alpha=.3+Math.sin(phase*Math.PI)*.5;
+      c.fillStyle=SFr+alpha+')';
+      c.beginPath();c.arc(px,py,1.5+phase*1.5,0,Math.PI*2);c.fill();
+      c.fillStyle=SFr+(alpha*.2)+')';
+      c.beginPath();c.arc(px,py,4+phase*3,0,Math.PI*2);c.fill();
+    }
+
+    // circumference zero point
+    let zp=.2+Math.sin(t*spd*.6+i*.5)*.2;
+    c.fillStyle=GCr+zp+')';
+    c.beginPath();c.arc(CX+cosA*R,CY+sinA*R,3,0,Math.PI*2);c.fill();
+  }
+
+  // labels
+  c.font='500 11px "Anthropic Sans",system-ui,sans-serif';c.textAlign='center';
+  c.fillStyle=GCr+'.55)';
+  c.fillText('Potential +0 (T\u2192S)',CX,CY+36);
+  c.fillText('Kinetic \u22120 (S\u2192T)',CX,CY-R-14);
+  c.textAlign='left';
+  c.fillStyle=TFr+'.55)';c.fillText('T Field lines \u2192 center',16,H-38);
+  c.fillText('Decelerating, contracting',16,H-24);
+  c.textAlign='right';
+  c.fillStyle=SFr+'.55)';c.fillText('S Field spirals \u2190 outward',W-16,H-38);
+  c.fillText('Accelerating, wrapping each line',W-16,H-24);
+}
+
+// ════════════════════════════════════════════
+// VIEW 2: ZOOM — single T line with detailed spiral
+// ════════════════════════════════════════════
+function drawZoom(){
+  let spd=+document.getElementById('iSpd').value;
+  let tight=+document.getElementById('iTight').value;
+  let mx=W/2,topY=60,botY=H-60;
+  let lineLen=botY-topY;
+
+  // The T Field line (vertical, top=circumference, bottom=center)
+  c.strokeStyle=TFr+'.3)';c.lineWidth=2.5;
+  c.beginPath();c.moveTo(mx,topY);c.lineTo(mx,botY);c.stroke();
+  // inner glow on line
+  c.strokeStyle=TFr+'.08)';c.lineWidth=10;
+  c.beginPath();c.moveTo(mx,topY);c.lineTo(mx,botY);c.stroke();
+
+  // T Field flow markers decelerating downward (toward center at bottom)
+  let nMark=10;
+  for(let j=0;j<nMark;j++){
+    let phase=((j/nMark+t*spd*.12)%1);
+    let eased=1-Math.pow(1-phase,2);
+    let y=topY+lineLen*eased;
+    let alpha=.15+Math.sin(phase*Math.PI)*.55;
+    let sz=2.5+phase*2;
+    c.fillStyle=TFr+alpha+')';
+    c.beginPath();c.arc(mx,y,sz,0,Math.PI*2);c.fill();
+    // arrow
+    c.beginPath();c.moveTo(mx,y+sz*2.5);c.lineTo(mx-sz,y);c.lineTo(mx+sz,y);c.closePath();
+    c.fillStyle=TFr+(alpha*.5)+')';c.fill();
+    // speed label for a couple markers
+    if(j===1||j===nMark-2){
+      let spdVal=100-Math.round(eased*80);
+      c.font='10px "Anthropic Sans",system-ui,sans-serif';
+      c.textAlign='left';c.fillStyle=TFr+'.4)';
+      c.fillText('speed: '+spdVal+'%',mx+30,y+4);
+    }
+  }
+
+  // S FIELD SPIRAL wrapping around the T line
+  let sheathR=W*.12;
+  let nCoils=tight*1.5;
+  let steps=Math.round(nCoils*24);
+  // two spirals offset for 3D effect
+  for(let layer=0;layer<3;layer++){
+    let offset=layer*Math.PI*2/3;
+    let isBack=layer===0;
+    c.beginPath();
+    let first=true;
+    for(let s=0;s<=steps;s++){
+      let frac=s/steps;
+      // position along line (0=bottom/center, 1=top/circumference) — S field goes outward=upward
+      let y=botY-lineLen*frac;
+      let spiralAng=frac*nCoils*Math.PI*2+t*spd*1.5+offset;
+      // sheath expands outward (toward circumference/top)
+      let sw=sheathR*(0.3+frac*0.8);
+      let px=mx+Math.sin(spiralAng)*sw;
+      if(first){c.moveTo(px,y);first=false}else c.lineTo(px,y);
+    }
+    let alpha=isBack?.06:.18;
+    c.strokeStyle=SFr+alpha+')';
+    c.lineWidth=isBack?1:1.8;
+    c.stroke();
+  }
+
+  // S Field particles spiraling upward (outward) — accelerating
+  let nPart=8;
+  for(let p=0;p<nPart;p++){
+    let phase=((p/nPart+t*spd*.15)%1);
+    let eased=Math.pow(phase,0.6); // accelerating
+    let y=botY-lineLen*eased;
+    let spiralAng=eased*nCoils*Math.PI*2+t*spd*1.5;
+    let sw=sheathR*(0.3+eased*0.8);
+    let px=mx+Math.sin(spiralAng)*sw;
+    let alpha=.2+Math.sin(phase*Math.PI)*.6;
+    let sz=2+eased*2;
+    c.fillStyle=SFr+alpha+')';
+    c.beginPath();c.arc(px,y,sz,0,Math.PI*2);c.fill();
+    c.fillStyle=SFr+(alpha*.15)+')';
+    c.beginPath();c.arc(px,y,sz*3,0,Math.PI*2);c.fill();
+  }
+
+  // Sheath boundary (faint envelope)
+  c.strokeStyle=SFr+'.05)';c.lineWidth=.5;c.setLineDash([4,6]);
+  // left edge
+  c.beginPath();
+  for(let s=0;s<=40;s++){let f=s/40;let y=botY-lineLen*f;let sw=sheathR*(0.3+f*0.8);c.lineTo(mx-sw,y)}
+  c.stroke();
+  // right edge
+  c.beginPath();
+  for(let s=0;s<=40;s++){let f=s/40;let y=botY-lineLen*f;let sw=sheathR*(0.3+f*0.8);c.lineTo(mx+sw,y)}
+  c.stroke();
+  c.setLineDash([]);
+
+  // Zero points
+  let cp=.3+Math.sin(t*spd)*.25;
+  c.fillStyle=GCr+cp+')';c.beginPath();c.arc(mx,botY,7,0,Math.PI*2);c.fill();
+  c.fillStyle=GCr+(cp*.25)+')';c.beginPath();c.arc(mx,botY,16,0,Math.PI*2);c.fill();
+  let cp2=.3+Math.sin(t*spd+Math.PI)*.25;
+  c.fillStyle=GCr+cp2+')';c.beginPath();c.arc(mx,topY,5,0,Math.PI*2);c.fill();
+  c.fillStyle=GCr+(cp2*.2)+')';c.beginPath();c.arc(mx,topY,12,0,Math.PI*2);c.fill();
+
+  // Labels
+  c.font='500 11px "Anthropic Sans",system-ui,sans-serif';c.textAlign='center';
+  c.fillStyle=GCr+'.6)';
+  c.fillText('CENTER \u2014 point of change +0 (T\u2192S)',mx,botY+26);
+  c.fillText('CIRCUMFERENCE \u2014 point of change \u22120 (S\u2192T)',mx,topY-16);
+
+  c.textAlign='left';
+  c.fillStyle=TFr+'.5)';c.font='500 12px "Anthropic Sans",system-ui,sans-serif';
+  c.fillText('T Field line',mx+sheathR+20,H/2-30);
+  c.font='400 11px "Anthropic Sans",system-ui,sans-serif';
+  c.fillText('Straight, linear',mx+sheathR+20,H/2-14);
+  c.fillText('Decelerates toward center',mx+sheathR+20,H/2+2);
+  c.fillText('Potential increases \u2193',mx+sheathR+20,H/2+18);
+
+  c.textAlign='right';
+  c.fillStyle=SFr+'.5)';c.font='500 12px "Anthropic Sans",system-ui,sans-serif';
+  c.fillText('S Field sheath',mx-sheathR-20,H/2-30);
+  c.font='400 11px "Anthropic Sans",system-ui,sans-serif';
+  c.fillText('Spiraling, coiling',mx-sheathR-20,H/2-14);
+  c.fillText('Accelerates outward',mx-sheathR-20,H/2+2);
+  c.fillText('\u2191 Kinetic energy increases',mx-sheathR-20,H/2+18);
+  c.fillText('Keeps T lines separated',mx-sheathR-20,H/2+34);
+}
+
+// ════════════════════════════════════════════
+// VIEW 3: CROSS-SECTION — looking down the T line
+// ════════════════════════════════════════════
+function drawCross(){
+  let spd=+document.getElementById('iSpd').value;
+  let nLines=+document.getElementById('iLns').value;
+  let CX=W/2,CY=H/2,bigR=Math.min(W,H)*.38;
+
+  c.strokeStyle=GCr+'.1)';c.lineWidth=1;
+  c.beginPath();c.arc(CX,CY,bigR,0,Math.PI*2);c.stroke();
+
+  // Each T line appears as a dot (coming toward you)
+  // surrounded by S Field spinning ring
+  let positions=[];
+  // arrange in concentric rings
+  positions.push({x:CX,y:CY,r:0});
+  let ring1=6,ring2=nLines-7;if(ring2<0)ring2=0;
+  for(let i=0;i<Math.min(nLines,6);i++){
+    let a=i*Math.PI*2/Math.min(nLines,6);
+    positions.push({x:CX+Math.cos(a)*bigR*.35,y:CY+Math.sin(a)*bigR*.35});
+  }
+  for(let i=0;i<ring2;i++){
+    let a=i*Math.PI*2/ring2+Math.PI/ring2;
+    positions.push({x:CX+Math.cos(a)*bigR*.65,y:CY+Math.sin(a)*bigR*.65});
+  }
+
+  let sheathR=bigR*.1;
+  positions.forEach((pos,idx)=>{
+    // S Field spinning ring
+    let nDots=12;
+    for(let d=0;d<nDots;d++){
+      let a=d*Math.PI*2/nDots+t*spd*1.2+idx*.5;
+      let px=pos.x+Math.cos(a)*sheathR;
+      let py=pos.y+Math.sin(a)*sheathR;
+      let alpha=.15+Math.sin(a+t*spd*2)*.2;
+      let sz=1.5+Math.sin(a+t)*.8;
+      c.fillStyle=SFr+alpha+')';
+      c.beginPath();c.arc(px,py,sz,0,Math.PI*2);c.fill();
+    }
+    // S Field orbit ring
+    c.strokeStyle=SFr+'.08)';c.lineWidth=.8;
+    c.beginPath();c.arc(pos.x,pos.y,sheathR,0,Math.PI*2);c.stroke();
+    // spinning larger particle
+    let mainA=t*spd*1.5+idx*.7;
+    let mpx=pos.x+Math.cos(mainA)*sheathR;
+    let mpy=pos.y+Math.sin(mainA)*sheathR;
+    c.fillStyle=SFr+'.5)';
+    c.beginPath();c.arc(mpx,mpy,3,0,Math.PI*2);c.fill();
+    c.fillStyle=SFr+'.12)';
+    c.beginPath();c.arc(mpx,mpy,8,0,Math.PI*2);c.fill();
+    // trail
+    for(let tr=1;tr<6;tr++){
+      let ta=mainA-tr*.15;
+      let tx=pos.x+Math.cos(ta)*sheathR;
+      let ty=pos.y+Math.sin(ta)*sheathR;
+      c.fillStyle=SFr+(.3-tr*.05)+')';
+      c.beginPath();c.arc(tx,ty,3-tr*.4,0,Math.PI*2);c.fill();
+    }
+
+    // T Field center dot (the line coming toward you)
+    let pulse=.4+Math.sin(t*spd*.8+idx)*.2;
+    c.fillStyle=TFr+pulse+')';
+    c.beginPath();c.arc(pos.x,pos.y,4,0,Math.PI*2);c.fill();
+    c.fillStyle=TFr+(pulse*.2)+')';
+    c.beginPath();c.arc(pos.x,pos.y,8,0,Math.PI*2);c.fill();
+  });
+
+  // separation field between neighbors (faint barriers)
+  positions.forEach((a,i)=>{
+    positions.forEach((b,j)=>{
+      if(j<=i)return;
+      let d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<sheathR*3.5&&d>0){
+        let midX=(a.x+b.x)/2,midY=(a.y+b.y)/2;
+        c.fillStyle=SFr+'.04)';
+        c.beginPath();c.arc(midX,midY,d*.15,0,Math.PI*2);c.fill();
+      }
+    });
+  });
+
+  // Labels
+  c.font='500 11px "Anthropic Sans",system-ui,sans-serif';c.textAlign='center';
+  c.fillStyle=DM+'.5)';
+  c.fillText('Cross-section: looking down the T Field lines toward center',CX,H-40);
+  c.fillText('Each blue dot is a T line. Red orbits are S Field sheaths keeping them separated.',CX,H-24);
+}
+
+function frame(){
+  let spd=+document.getElementById('iSpd').value;
+  t+=.016;
+  c.save();
+  c.setTransform(Math.min(devicePixelRatio,2),0,0,Math.min(devicePixelRatio,2),0,0);
+  c.fillStyle=BG;c.fillRect(0,0,W,H);
+  if(V==='full')drawFull();
+  else if(V==='zoom')drawZoom();
+  else drawCross();
+  c.restore();
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize',resize);
+requestAnimationFrame(frame);
+</script>

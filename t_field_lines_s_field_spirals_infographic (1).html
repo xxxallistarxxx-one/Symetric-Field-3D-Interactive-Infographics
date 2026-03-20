@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T Field Lines &amp; S Field Spiral Sheaths — Infographic</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+:root{
+  --gold:#c9a84c;--gold-dim:#8a6d2b;--deep:#08080d;--panel:#0e0e15;--edge:#1c1c2a;
+  --txt:#d4d0c8;--dim:#7a7770;--s:#d44035;--t:#3575c4;--usut:#7b5ea7;--green:#5a9a6a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--deep);color:var(--txt);font-family:'EB Garamond',Georgia,serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px}
+.grain{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+h1{font-family:'Cinzel',serif;font-weight:900;font-size:clamp(22px,4vw,36px);color:var(--gold);text-align:center;letter-spacing:.06em;margin-bottom:4px;text-shadow:0 0 50px rgba(201,168,76,.12)}
+.sub{font-family:'Cinzel',serif;font-size:clamp(11px,1.8vw,15px);color:var(--dim);letter-spacing:.2em;text-transform:uppercase;text-align:center;margin-bottom:30px}
+
+.poster{position:relative;width:min(100%,900px);background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%}
+
+.legend{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;padding:20px 24px;border-top:1px solid var(--edge);font-size:13px;color:var(--dim)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;border-radius:3px}
+
+.props{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(100%,900px);margin-top:24px}
+@media(max-width:600px){.props{grid-template-columns:1fr}}
+.pcard{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:20px}
+.pcard h3{font-family:'Cinzel',serif;font-size:15px;letter-spacing:.08em;margin-bottom:10px}
+.pcard ul{padding-left:18px;font-size:14.5px;color:var(--dim);line-height:1.65}
+.pcard li{margin-bottom:4px}
+.pcard.sc{border-top:2px solid var(--s)}.pcard.sc h3{color:var(--s)}
+.pcard.tc{border-top:2px solid var(--t)}.pcard.tc h3{color:var(--t)}
+
+.quote{max-width:900px;margin-top:24px;background:var(--panel);border-left:3px solid var(--gold-dim);padding:18px 22px;border-radius:0 8px 8px 0;font-style:italic;color:var(--gold);font-size:15px;line-height:1.6}
+.ql{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;font-style:normal;display:block;margin-bottom:6px}
+
+.foot{margin-top:30px;font-size:12px;color:var(--dim);text-align:center;font-style:italic}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<h1>T Field Lines &amp; S Field Spiral Sheaths</h1>
+<div class="sub">The Architecture of Inward Contraction &amp; Outward Expansion</div>
+
+<div class="poster">
+  <canvas id="cv"></canvas>
+  <div class="legend">
+    <span><i style="width:24px;height:3px;background:#3575c4"></i> T Field — straight lines contracting inward, decelerating toward center</span>
+    <span><i style="width:24px;height:3px;background:#d44035"></i> S Field — spiraling sheaths accelerating outward, wrapping &amp; separating each T line</span>
+    <span><i style="width:10px;height:10px;border-radius:50%;background:#c9a84c"></i> Point of change = 0 (field transformation)</span>
+  </div>
+</div>
+
+<div class="props">
+  <div class="pcard tc">
+    <h3>T Field — Time (Blue, Inward)</h3>
+    <ul>
+      <li>Travels from circumference to center as <strong style="color:var(--t)">straight radial lines</strong></li>
+      <li><strong style="color:var(--t)">Decelerates</strong> as it approaches center — slower = more potential</li>
+      <li>Attempts to form a dimensionless point</li>
+      <li>Cold, slow, high potential energy — CLOSURE</li>
+      <li>The bonding force in the design of structures</li>
+      <li>At center limit, reaches "point of change = 0" and transforms into S Field</li>
+      <li>Each line is individually wrapped and defined by its S Field sheath</li>
+    </ul>
+  </div>
+  <div class="pcard sc">
+    <h3>S Field — Space (Red, Outward)</h3>
+    <ul>
+      <li><strong style="color:var(--s)">Spirals and coils</strong> around each T Field line as a sheath</li>
+      <li><strong style="color:var(--s)">Accelerates</strong> outward — faster = more kinetic energy</li>
+      <li>Keeps each T Field line separated from its neighbours</li>
+      <li>Hot, fast, expanding — RADIATION</li>
+      <li>Defines and insulates each T Field pathway</li>
+      <li>At circumference, reaches "point of change = 0" and transforms into T Field</li>
+      <li>Like insulation on a wire — prevents T Field lines from merging</li>
+    </ul>
+  </div>
+</div>
+
+<div class="quote">
+  <span class="ql">From the Alchemical Manual, Chapter 1</span>
+  "A T Field point or line is always surrounded by a swirling S Field sheath. The two fields form a barrier of definition between them. If one field comes forcefully against the other, it will be stopped and diverted, not repelled or annihilated. S Field defines T Field and vice-versa."
+</div>
+
+<div class="foot">
+  Illustration derived from Chapter 1 — Symmetric Field Physics<br>
+  <em>Alchemical Manual for this Millennium</em>, Vol. 1, by Aaity Olson
+</div>
+
+<script>
+const cv=document.getElementById('cv');
+const c=cv.getContext('2d');
+const P=Math.PI,P2=P*2;
+
+function setup(){
+  const w=cv.parentElement.clientWidth;
+  const h=Math.min(w*.85,680);
+  const d=Math.min(devicePixelRatio,2);
+  cv.width=w*d;cv.height=h*d;
+  cv.style.height=h+'px';
+  c.setTransform(d,0,0,d,0,0);
+  return{w,h};
+}
+
+let{w:W,h:H}=setup();
+const BG='#0e0e15';
+
+let t=0;
+
+function draw(){
+  t+=.012;
+  ({w:W,h:H}=setup());
+
+  const CX=W/2, CY=H/2, R=Math.min(W,H)*.4;
+  const nLines=14;
+  const tight=12;
+
+  c.fillStyle=BG;c.fillRect(0,0,W,H);
+
+  // Outer sphere
+  c.strokeStyle='rgba(201,168,76,.15)';c.lineWidth=1.8;
+  c.beginPath();c.arc(CX,CY,R,0,P2);c.stroke();
+  c.strokeStyle='rgba(201,168,76,.05)';c.lineWidth=.5;
+  c.beginPath();c.arc(CX,CY,R+5,0,P2);c.stroke();
+  c.beginPath();c.arc(CX,CY,R-5,0,P2);c.stroke();
+
+  // Faint inner rings
+  for(let i=1;i<=4;i++){
+    c.strokeStyle='rgba(201,168,76,.03)';c.lineWidth=.4;
+    c.beginPath();c.arc(CX,CY,R*i/5,0,P2);c.stroke();
+  }
+
+  // ──── DRAW EACH T LINE + S SPIRAL ────
+  for(let i=0;i<nLines;i++){
+    let ang=i*P2/nLines;
+    let cosA=Math.cos(ang),sinA=Math.sin(ang);
+    let perpX=-sinA,perpY=cosA;
+    let fromR=R*.96,toR=14;
+
+    // T FIELD LINE — straight radial, blue
+    // Glow underneath
+    c.strokeStyle='rgba(53,117,196,.06)';c.lineWidth=8;
+    c.beginPath();
+    c.moveTo(CX+cosA*fromR,CY+sinA*fromR);
+    c.lineTo(CX+cosA*toR,CY+sinA*toR);
+    c.stroke();
+    // Main line
+    c.strokeStyle='rgba(53,117,196,.3)';c.lineWidth=1.8;
+    c.beginPath();
+    c.moveTo(CX+cosA*fromR,CY+sinA*fromR);
+    c.lineTo(CX+cosA*toR,CY+sinA*toR);
+    c.stroke();
+
+    // Animated T flow markers (decelerating inward)
+    let nMark=7;
+    for(let j=0;j<nMark;j++){
+      let phase=((j/nMark+t*0.6)%1);
+      // Deceleration curve: fast at periphery, slows near center
+      let eased=1-Math.pow(1-phase,2.2);
+      let rr=fromR-(fromR-toR)*eased;
+      let x=CX+cosA*rr, y=CY+sinA*rr;
+      let alpha=.12+Math.sin(phase*P)*.5;
+      let sz=2+phase*2.5;
+
+      // Dot
+      c.fillStyle='rgba(53,117,196,'+alpha+')';
+      c.beginPath();c.arc(x,y,sz,0,P2);c.fill();
+      // Glow
+      c.fillStyle='rgba(53,117,196,'+(alpha*.15)+')';
+      c.beginPath();c.arc(x,y,sz*3,0,P2);c.fill();
+      // Arrow pointing inward
+      let tipR=rr-sz*3;
+      let tipX=CX+cosA*tipR, tipY=CY+sinA*tipR;
+      let pX=perpX*sz*.5, pY=perpY*sz*.5;
+      c.fillStyle='rgba(53,117,196,'+(alpha*.6)+')';
+      c.beginPath();c.moveTo(tipX,tipY);c.lineTo(x+pX,y+pY);c.lineTo(x-pX,y-pY);c.closePath();c.fill();
+    }
+
+    // S FIELD SPIRAL SHEATHS — coiling around the T line
+    let sheathR=R*.04+R*.008*Math.sin(t*.5+i);
+    let nCoils=tight;
+    let steps=nCoils*20;
+
+    // Three layers for 3D depth
+    for(let layer=0;layer<3;layer++){
+      let offset=layer*P2/3;
+      let isBack=layer===0;
+      c.beginPath();
+      let first=true;
+      for(let s=0;s<=steps;s++){
+        let frac=s/steps;
+        // S Field goes outward = from center toward circumference
+        let rr=toR+(fromR-toR)*frac;
+        let spiralAng=frac*nCoils*P2+t*4+offset+i*2;
+        // Sheath widens outward (S expanding)
+        let sw=sheathR*(0.3+frac*0.85);
+        let baseX=CX+cosA*rr;
+        let baseY=CY+sinA*rr;
+        let offX=perpX*Math.sin(spiralAng)*sw;
+        let offY=perpY*Math.sin(spiralAng)*sw;
+        let px=baseX+offX, py=baseY+offY;
+        if(first){c.moveTo(px,py);first=false}else c.lineTo(px,py);
+      }
+      let alpha=isBack?.05:.16;
+      c.strokeStyle='rgba(212,64,53,'+alpha+')';
+      c.lineWidth=isBack?.6:1.2;
+      c.stroke();
+    }
+
+    // S Field particles spiraling outward (accelerating)
+    let nPart=4;
+    for(let p=0;p<nPart;p++){
+      let phase=((p/nPart+t*.6)%1);
+      let eased=Math.pow(phase,0.6); // accelerating
+      let rr=toR+(fromR-toR)*eased;
+      let spiralAng=eased*nCoils*P2+t*4+i*2;
+      let sw=sheathR*(0.3+eased*0.85);
+      let baseX=CX+cosA*rr, baseY=CY+sinA*rr;
+      let offX=perpX*Math.sin(spiralAng)*sw;
+      let offY=perpY*Math.sin(spiralAng)*sw;
+      let px=baseX+offX, py=baseY+offY;
+      let alpha=.15+Math.sin(phase*P)*.55;
+      let sz=1.2+eased*2;
+      c.fillStyle='rgba(212,64,53,'+alpha+')';
+      c.beginPath();c.arc(px,py,sz,0,P2);c.fill();
+      c.fillStyle='rgba(212,64,53,'+(alpha*.15)+')';
+      c.beginPath();c.arc(px,py,sz*3,0,P2);c.fill();
+    }
+
+    // Circumference zero point
+    let zp=.15+Math.sin(t*1.2+i*.5)*.15;
+    c.fillStyle='rgba(201,168,76,'+zp+')';
+    c.beginPath();c.arc(CX+cosA*R,CY+sinA*R,3,0,P2);c.fill();
+    c.fillStyle='rgba(201,168,76,'+(zp*.3)+')';
+    c.beginPath();c.arc(CX+cosA*R,CY+sinA*R,7,0,P2);c.fill();
+  }
+
+  // CENTER ZERO POINT
+  let cp=.35+Math.sin(t*1.5)*.25;
+  c.fillStyle='rgba(201,168,76,'+cp+')';
+  c.beginPath();c.arc(CX,CY,8,0,P2);c.fill();
+  c.fillStyle='rgba(201,168,76,'+(cp*.2)+')';
+  c.beginPath();c.arc(CX,CY,20,0,P2);c.fill();
+  c.fillStyle='rgba(201,168,76,'+(cp*.08)+')';
+  c.beginPath();c.arc(CX,CY,35,0,P2);c.fill();
+
+  // ──── LABELS ────
+  c.font='500 11px "JetBrains Mono",monospace';
+  c.textAlign='center';
+
+  // Center label
+  c.fillStyle='rgba(201,168,76,.6)';
+  c.fillText('POTENTIAL +0',CX,CY+42);
+  c.font='400 10px "JetBrains Mono",monospace';
+  c.fillStyle='rgba(201,168,76,.4)';
+  c.fillText('T \u2192 S transformation',CX,CY+56);
+
+  // Top circumference
+  c.font='500 11px "JetBrains Mono",monospace';
+  c.fillStyle='rgba(201,168,76,.6)';
+  c.fillText('KINETIC \u22120',CX,CY-R-22);
+  c.font='400 10px "JetBrains Mono",monospace';
+  c.fillStyle='rgba(201,168,76,.4)';
+  c.fillText('S \u2192 T transformation',CX,CY-R-9);
+
+  // T Field label (left side)
+  c.textAlign='left';
+  c.font='600 13px "JetBrains Mono",monospace';
+  c.fillStyle='rgba(53,117,196,.6)';
+  c.fillText('T FIELD',18,28);
+  c.font='400 11px "EB Garamond",serif';
+  c.fillStyle='rgba(53,117,196,.4)';
+  c.fillText('Straight lines inward',18,46);
+  c.fillText('Decelerating \u2192 center',18,62);
+  c.fillText('Potential increases',18,78);
+
+  // S Field label (right side)
+  c.textAlign='right';
+  c.font='600 13px "JetBrains Mono",monospace';
+  c.fillStyle='rgba(212,64,53,.6)';
+  c.fillText('S FIELD',W-18,28);
+  c.font='400 11px "EB Garamond",serif';
+  c.fillStyle='rgba(212,64,53,.4)';
+  c.fillText('Spirals coiling outward',W-18,46);
+  c.fillText('Accelerating \u2190 circumference',W-18,62);
+  c.fillText('Wraps & separates T lines',W-18,78);
+
+  // Annotation arrows pointing to features
+  // Arrow to a spiral sheath
+  let aAng=P2*0.08, aR=R*.65;
+  let ax=CX+Math.cos(aAng)*aR, ay=CY+Math.sin(aAng)*aR;
+  let lx=W-18, ly=H-80;
+  c.strokeStyle='rgba(212,64,53,.15)';c.lineWidth=.5;c.setLineDash([3,4]);
+  c.beginPath();c.moveTo(ax,ay);c.lineTo(lx-100,ly);c.stroke();
+  c.setLineDash([]);
+  c.textAlign='right';c.font='400 11px "EB Garamond",serif';
+  c.fillStyle='rgba(212,64,53,.4)';
+  c.fillText('S Field sheath wraps each',lx,ly);
+  c.fillText('T line — keeping them apart',lx,ly+16);
+
+  // Arrow to T line
+  let bAng=P2*0.42, bR=R*.5;
+  let bx=CX+Math.cos(bAng)*bR, by=CY+Math.sin(bAng)*bR;
+  let lx2=18, ly2=H-80;
+  c.strokeStyle='rgba(53,117,196,.15)';c.lineWidth=.5;c.setLineDash([3,4]);
+  c.beginPath();c.moveTo(bx,by);c.lineTo(lx2+100,ly2);c.stroke();
+  c.setLineDash([]);
+  c.textAlign='left';c.font='400 11px "EB Garamond",serif';
+  c.fillStyle='rgba(53,117,196,.4)';
+  c.fillText('T Field flows as straight',lx2,ly2);
+  c.fillText('lines — slowing to center',lx2,ly2+16);
+
+  requestAnimationFrame(draw);
+}
+
+addEventListener('resize',()=>setup());
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
